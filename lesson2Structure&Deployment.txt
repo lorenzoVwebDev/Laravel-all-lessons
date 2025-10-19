@@ -1,0 +1,114 @@
+Directory Structure
+https://laravel.com/docs/12.x/structure#the-database-directory
+
+Here you can find the whole directory structure in detail.
+
+
+The main folder is the app folder that contains all our code to that will handle requests and responses. 
+
+app/Http
+
+This is the folder that contains controllers, middlewares and form requests; almost all the logic to handle requests and responses is contained in that folder.
+
+*not default = you have to creat with the artisan make command, you can find how to create each of these folders by watching the paragraph below (CLI commands)
+
+(not default) app/Jobs: 
+  Is a directory that contains all the logic for queued jobs.
+  https://laravel.com/docs/12.x/queues
+
+(not default) app/Mail:
+ Is a directory that contatis the classes of the emails sent by your application.
+
+
+------
+
+CLI make commands:
+
+You can get a list of all the artisan make commands by typing:
+  php artisan list make
+
+This is useful to have a list of commands that allow to create controllers, models, views and many others just by typing the command, this saves a lot of time because help us avoiding hard coding a whole file each time.
+
+
+------
+
+Deployment:
+
+  Laravel applications need some server requirements that must be satisfied: 
+    PHP >= 8.2
+    Ctype PHP Extension
+    cURL PHP Extension
+    DOM PHP Extension
+    Fileinfo PHP Extension
+    Filter PHP Extension
+    Hash PHP Extension
+    Mbstring PHP Extension
+    OpenSSL PHP Extension
+    PCRE PHP Extension
+    PDO PHP Extension
+    Session PHP Extension
+    Tokenizer PHP Extension
+    XML PHP Extension
+
+On nginx based server, used as a proxy, this is how should look a typcal nginx c file that handle requests to  our laravel application:
+  nginx configuration tutorial: https://www.linode.com/docs/guides/how-to-configure-nginx/#nginx-config-directives-blocks-and-contexts
+  server {
+      listen 80;
+      listen [::]:80;
+      server_name example.com;
+      root /srv/example.com/public;
+
+      add_header X-Frame-Options "SAMEORIGIN"; 
+      add_header X-Content-Type-Options "nosniff";
+
+      index index.php;
+
+      charset utf-8;
+
+      location / {
+          try_files $uri $uri/ /index.php?$query_string;
+      }
+
+      location = /favicon.ico { access_log off; log_not_found off; }
+      location = /robots.txt  { access_log off; log_not_found off; }
+
+      error_page 404 /index.php;
+
+      location ~ ^/index\.php(/|$) {
+          fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+          fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+          include fastcgi_params;
+          fastcgi_hide_header X-Powered-By;
+      }
+
+      location ~ /\.(?!well-known).* {
+          deny all;
+      }
+  } 
+
+-------
+
+ Deployment Optimization:
+
+ We can use the CLI command 'php artisan optimize' to cache configuration, events, routes and views files. 
+ Anyway, this command is a shorthand to cache all of the Laravel app cacheable files, we can also use other CLI commands to cache single file typlogy (configuration, events etc.)
+
+  CLI command to remove cache:
+    php artisan optimize:clear
+
+
+The most important thing to cache before production time are the configuration files:
+  php artisan config:cache 
+
+  IMPORTANT: this will avoid loading the .env file on each request by the configuration files, so be aware that the env() helper function is used only in the configuration files and not in other app's files.
+
+------
+
+Debug Mode:
+  VERY IMPORTANT:
+  Keep the APP_DEBUG environment variable set on TRUE in DEVELOPMENT MODE whereas on FALSE in PRODUCTION MODE, otherwise, it will expose code leaks and flaws to users and clients
+
+-----
+  
+  Checking App Status:
+  https://laravel.com/docs/12.x/deployment#the-health-route

@@ -1,0 +1,152 @@
+Installation:
+https://laravel.com/docs/12.x/installation
+
+create new Laravel project CLI command:
+laravel new project-name
+
+start the app:
+composer run dev
+
+default port: localhost:8000
+
+-------
+
+env configuration:
+https://laravel.com/docs/12.x/installation#environment-based-configuration
+All the project's variables are in the .env file, they are then dispatched by the config\app.php file over the whole application by using the env() helper function (first argument: env key, second argument: default value in case the value is not in place within the .env file)
+
+-------
+
+Database configuration:
+https://laravel.com/docs/12.x/installation#databases-and-migrations
+
+You can specify all of the database requirements in the .env file,
+DB_CONNECTION=mysql (type of database)
+DB_HOST=127.0.0.1 (host ip)
+DB_PORT=3306 (host port)
+DB_DATABASE=angular_todolist (db name)
+DB_USERNAME=root (db username)
+DB_PASSWORD=Opelmokka@23 (host access password)
+
+IMPORTANT:
+remember to set the .env variables
+
+SESSION_DRIVER=file
+CACHE_STORE=file
+
+like that. Otherwise, Laravael will try to reach the session table even though it doesn't exists in your database.
+
+-------
+
+env CLI commands:
+https://laravel.com/docs/12.x/configuration#introduction
+
+Show all configuration drivers and env variables:
+php artisan about
+
+  flag: Show only environment or driver:
+  php artisan about --only=environment 
+
+Show a signle configuration file e.g. config\database.php:
+  php artisan config:show cache
+
+------
+
+env() helper function is used to retrieve the .env variable, the first argument is the environment variable key, the second is the environment variable default value when a value can't be retrieved
+
+Environment values relation with env() helper function:
+
+https://laravel.com/docs/12.x/configuration#environment-variable-types
+
+------
+
+Determine the environment:
+You can determine the environment that you are working in by using the App facade (check further lessons to understand what a facade is, for now, it's a sort of namespace to retrive useful methods/properties);
+
+e.g:
+use Illuminate\Support\Facades\App;
+ 
+$environment = App::environment();
+
+if (App::environment('local')) {
+    // The environment is lo  cal
+}
+
+if (App::environment(['local', 'staging'])) {
+    // The environment is either local OR staging...
+}
+
+------
+
+Access/set configuration values:
+
+We can use both the Config facade or the config() helper function to retrieve app configuration values that you can find in the config\app.php
+
+e.g.
+
+use Illuminate\Support\Facades\Config;
+
+$value = Config::get('app.timezone');
+
+$value = config('app.timezone');
+
+// Retrieve a default value if the configuration value does not exist...
+$value = config('app.timezone', 'Asia/Seoul');
+
+We can even set configuration values at runtime by using the Config::set() method, first argument for key and second for value:
+
+Checking values' type ('config-key' is used in place of an actual key): 
+
+e.g.
+Config::string('config-key');
+Config::integer('config-key');
+Config::float('config-key');
+Config::boolean('config-key');
+Config::array('config-key');
+Config::collection('config-key');
+
+-----
+
+Bundling (caching) configuration files togheter:
+https://laravel.com/docs/12.x/configuration#configuration-caching
+
+we can merge all the configuration files in one by using the CLI command:
+  php artisan config:cache
+
+This is useful before deployment in order to avoid using the .env file to retrive env variable in production, 
+
+IMPORTANT: If we want to use this feature, we must ensure that the env() function is called only in the configuration files within the config folder, otherwise Laravel will throw an exception.
+
+CLI command to clear configuration cache:
+ php artisan config:clear
+
+-----
+
+Maintenance mode:
+https://laravel.com/docs/12.x/configuration#maintenance-mode
+
+We can set our app in maintenance mode by using the CLI command:
+
+php artisan down
+
+This will immeadetly throw an exception and redirect any request to a 503 statu code view page:
+
+  flag: We can use both the --refresh=[seconds] or --retry=[number] to set after how much time the browser must refresh the page or retry the request:
+
+  php artisan down --refresh=15
+
+  php artisan down --retry=5
+
+  flag: secret token to put in the request to avoid the 503 status code exception and make possible doing requests to the server even though is still in maintenance mode:
+  
+  php artisan down --secret="1630542a-246b-4b66-afa1-dd72a4c43515"
+
+  This is how we must do the request then:
+  https://example.com/1630542a-246b-4b66-afa1-dd72a4c43515
+
+  Laravel will release a bypass token that allows you to make requests in maintenance mode
+
+Exit maintenance mode:
+
+php artisan up
+
